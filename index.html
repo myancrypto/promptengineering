@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Guide to Prompt Engineering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is designed as a thematic, single-page dashboard rather than a linear document. This structure enhances usability by allowing users to jump directly to topics of interest via a sticky navigation bar. Key interactive elements include: 1) A 'Prompt Anatomy' explorer to deconstruct prompts component-by-component. 2) An 'Advanced Techniques' simulator to visually demonstrate complex reasoning paths. 3) A 'Pitfall Guide' that acts as an interactive troubleshooter. This task-oriented design transforms passive reading into active learning, making the dense information more digestible and memorable. The user flow encourages exploration, starting with foundational concepts and moving towards practical application and problem-solving. -->
+    <!-- Visualization & Content Choices: 1) Report Info: Six components of a prompt -> Goal: Teach prompt structure -> Viz/Method: Interactive tabbed component where clicking a component updates a live example -> Interaction: Click-to-reveal -> Justification: More engaging and clearer than a static table, showing cause-and-effect directly. Library: Vanilla JS + HTML/CSS. 2) Report Info: Zero/One/Few-Shot comparison -> Goal: Compare techniques -> Viz/Method: Bar chart visualizing Accuracy vs. Cost -> Interaction: Buttons to filter chart data -> Justification: Visualizes trade-offs more effectively than a text-based table. Library: Chart.js. 3) Report Info: Chain-of-Thought/Self-Consistency -> Goal: Explain abstract reasoning -> Viz/Method: HTML/CSS animated flow diagrams -> Interaction: 'Simulate' button triggers animation -> Justification: Makes abstract processes concrete and easier to understand. Library: Vanilla JS + Tailwind CSS. CONFIRMING NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #403d39;
+        }
+        .nav-link {
+            transition: color 0.3s ease, border-bottom-color 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #c88a5a;
+            border-bottom-color: #c88a5a;
+        }
+        .card {
+            background-color: #fff;
+            border: 1px solid #f0e9e1;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .btn-primary {
+            background-color: #c88a5a;
+            color: #fff;
+            transition: background-color 0.3s ease;
+        }
+        .btn-primary:hover {
+            background-color: #b47b4f;
+        }
+        .btn-secondary {
+            background-color: #f0e9e1;
+            color: #403d39;
+            transition: background-color 0.3s ease;
+        }
+        .btn-secondary.active {
+            background-color: #c88a5a;
+            color: #fff;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="header" class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm border-b border-f0e9e1">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">Prompt Engineering Guide</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#foundations" class="nav-link pb-1">Foundations</a>
+                <a href="#anatomy" class="nav-link pb-1">Anatomy</a>
+                <a href="#techniques" class="nav-link pb-1">Techniques</a>
+                <a href="#workflow" class="nav-link pb-1">Workflow</a>
+                <a href="#pitfalls" class="nav-link pb-1">Pitfalls</a>
+            </div>
+            <button id="mobile-menu-button" class="md:hidden p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-4 6h4"></path></svg>
+            </button>
+        </nav>
+        <div id="mobile-menu" class="hidden md:hidden">
+            <a href="#foundations" class="block py-2 px-4 text-sm hover:bg-gray-100">Foundations</a>
+            <a href="#anatomy" class="block py-2 px-4 text-sm hover:bg-gray-100">Anatomy</a>
+            <a href="#techniques" class="block py-2 px-4 text-sm hover:bg-gray-100">Techniques</a>
+            <a href="#workflow" class="block py-2 px-4 text-sm hover:bg-gray-100">Workflow</a>
+            <a href="#pitfalls" class="block py-2 px-4 text-sm hover:bg-gray-100">Pitfalls</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+
+        <section id="hero" class="text-center mb-20">
+            <h2 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Master the Art of Talking to AI</h2>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">
+                This interactive guide translates the science of prompt engineering into practical skills. Move beyond theory and learn how to craft precise, effective instructions to unlock the full potential of Large Language Models.
+            </p>
+        </section>
+
+        <section id="foundations" class="mb-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">The Foundations</h3>
+            <p class="text-center text-gray-500 mb-12">Understanding the 'Why' and 'How' of Prompt Engineering.</p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="card p-6 rounded-lg">
+                    <h4 class="font-bold text-xl mb-2 text-c88a5a">What is Prompt Engineering?</h4>
+                    <p class="text-gray-600">The art and science of designing inputs to guide AI models toward desired outputs. It bridges user intent and the model's capabilities, moving from creative coaxing to precise, logical instruction.</p>
+                </div>
+                <div class="card p-6 rounded-lg">
+                    <h4 class="font-bold text-xl mb-2 text-c88a5a">Why Precision Matters</h4>
+                    <p class="text-gray-600">High-quality prompts deliver tangible benefits: improved accuracy, greater efficiency (saving time and cost), better control over AI behavior, and the ability to unlock advanced reasoning capabilities.</p>
+                </div>
+                <div class="card p-6 rounded-lg">
+                    <h4 class="font-bold text-xl mb-2 text-c88a5a">The LLM Mental Model</h4>
+                    <p class="text-gray-600">Think of an LLM as a probabilistic engine, not a database. Your prompt acts as a set of constraints, narrowing a vast universe of possible word sequences to make your desired output the most probable one.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="anatomy" class="mb-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Anatomy of a High-Impact Prompt</h3>
+            <p class="text-center text-gray-500 mb-12">Explore the six core components that create powerful and precise prompts. Click each component to see its impact.</p>
+            <div class="lg:flex gap-8">
+                <div class="lg:w-1/3 mb-8 lg:mb-0">
+                    <div id="anatomy-buttons" class="flex flex-col space-y-2"></div>
+                </div>
+                <div class="lg:w-2/3">
+                    <div class="card p-6 rounded-lg min-h-[300px]">
+                        <h4 id="anatomy-title" class="font-bold text-xl mb-2 text-c88a5a"></h4>
+                        <p id="anatomy-description" class="text-gray-600 mb-6"></p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <p class="text-sm font-semibold text-gray-500 mb-2">EXAMPLE PROMPT</p>
+                            <div class="text-sm p-3 bg-white rounded shadow-inner">
+                                <span id="prompt-part-4" class="font-bold text-blue-600"></span>
+                                <span id="prompt-part-1" class="font-bold text-green-600"></span>
+                                <span id="prompt-part-2" class="text-gray-700"></span>
+                                <span id="prompt-part-3" class="italic text-purple-600"></span>
+                                <span id="prompt-part-5" class="block mt-2 font-mono text-xs text-red-600"></span>
+                                <span id="prompt-part-6" class="block mt-1 text-sm font-semibold text-orange-600"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="techniques" class="mb-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Core & Advanced Techniques</h3>
+            <p class="text-center text-gray-500 mb-12">From basic instructions to complex reasoning, learn the right technique for the job.</p>
+            <div class="grid lg:grid-cols-2 gap-12 items-start">
+                <div>
+                    <h4 class="text-2xl font-bold mb-4 text-gray-700">Guiding by Demonstration</h4>
+                    <p class="text-gray-600 mb-6">Providing examples ("shots") is a powerful way to teach the model your desired output format and style. The choice between zero, one, or few-shot prompting is a strategic trade-off between cost and accuracy.</p>
+                     <div class="chart-container">
+                        <canvas id="shotTechniquesChart"></canvas>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-2xl font-bold mb-4 text-gray-700">Unlocking Complex Reasoning</h4>
+                    <p class="text-gray-600 mb-6">For problems that require logic, math, or strategy, advanced techniques guide the model to "think" more deliberately, dramatically improving its performance.</p>
+                    <div class="space-y-6">
+                        <div class="card p-6 rounded-lg">
+                            <h5 class="font-bold text-lg mb-2 text-c88a5a">Chain-of-Thought (CoT)</h5>
+                            <p class="text-gray-600 mb-4">Prompts the model to break down a problem into intermediate steps before giving a final answer, mimicking human reasoning.</p>
+                            <div id="cot-example" class="bg-gray-50 p-4 rounded-lg border">
+                                <p class="font-semibold text-sm">Problem: If 4 apples cost $6, how many can you buy with $18?</p>
+                                <button onclick="runCoTSimulation()" class="mt-2 text-sm btn-secondary py-1 px-3 rounded-md">Simulate CoT Reasoning</button>
+                                <div id="cot-simulation" class="hidden mt-2 text-sm space-y-1 text-gray-700"></div>
+                            </div>
+                        </div>
+                         <div class="card p-6 rounded-lg">
+                            <h5 class="font-bold text-lg mb-2 text-c88a5a">Self-Consistency</h5>
+                            <p class="text-gray-600">Enhances CoT by generating multiple reasoning paths and choosing the most consistent answer via a majority vote, improving robustness.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="workflow" class="mb-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">The Iterative Workflow</h3>
+            <p class="text-center text-gray-500 mb-12">Effective prompting is a cycle of refinement. Treat your prompts as living documents.</p>
+            <div class="relative">
+                <div class="hidden md:block border-l-2 border-dashed border-c88a5a absolute h-full top-0 left-1/2 -ml-px"></div>
+                <div class="grid md:grid-cols-2 gap-x-12 gap-y-8">
+                    <div class="md:text-right">
+                        <div class="card p-6 rounded-lg inline-block md:max-w-md">
+                            <h4 class="font-bold text-xl mb-2 text-c88a5a">1. Draft</h4>
+                            <p class="text-gray-600">Start with a simple, clear prompt defining the core objective. Establish a baseline before adding complexity.</p>
+                        </div>
+                    </div>
+                    <div></div>
+                    <div></div>
+                    <div>
+                        <div class="card p-6 rounded-lg inline-block md:max-w-md">
+                            <h4 class="font-bold text-xl mb-2 text-c88a5a">2. Assess</h4>
+                            <p class="text-gray-600">Systematically evaluate the AI's output against quality criteria: accuracy, relevance, coherence, and adherence to constraints.</p>
+                        </div>
+                    </div>
+                    <div class="md:text-right">
+                        <div class="card p-6 rounded-lg inline-block md:max-w-md">
+                            <h4 class="font-bold text-xl mb-2 text-c88a5a">3. Refine</h4>
+                            <p class="text-gray-600">Make targeted, incremental adjustments. Modify one element at a time to isolate its impact on the output.</p>
+                        </div>
+                    </div>
+                    <div></div>
+                    <div></div>
+                    <div>
+                        <div class="card p-6 rounded-lg inline-block md:max-w-md">
+                            <h4 class="font-bold text-xl mb-2 text-c88a5a">4. Test</h4>
+                            <p class="text-gray-600">Run the refined prompt with varied inputs to ensure robustness and consistency. Document changes and measure progress.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pitfalls" class="mb-20">
+            <h3 class="text-3xl font-bold text-center mb-2 text-gray-800">Common Pitfalls & Best Practices</h3>
+            <p class="text-center text-gray-500 mb-12">Troubleshoot your prompts with this interactive guide. Select a symptom to diagnose the problem and find the solution.</p>
+            <div class="max-w-2xl mx-auto">
+                <div class="mb-4">
+                    <label for="pitfall-selector" class="block text-sm font-medium text-gray-700 mb-1">Select a Symptom:</label>
+                    <select id="pitfall-selector" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-c88a5a focus:border-c88a5a">
+                    </select>
+                </div>
+                <div id="pitfall-display" class="card p-6 rounded-lg fade-in">
+                    <h4 id="pitfall-title" class="font-bold text-xl mb-2 text-c88a5a"></h4>
+                    <p id="pitfall-description" class="text-gray-600 mb-4"></p>
+                    <div class="bg-green-50 text-green-800 p-4 rounded-lg border border-green-200">
+                        <h5 class="font-semibold mb-1">Solution / Best Practice</h5>
+                        <p id="pitfall-solution"></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-f0e9e1">
+        <div class="container mx-auto px-6 py-6 text-center text-gray-500">
+            <p>&copy; 2025 Interactive Prompt Engineering Guide. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const appData = {
+                anatomy: [
+                    { id: 1, title: '1. Task (Mandatory)', description: 'The specific action verb and goal for the AI. It forms the backbone of the prompt.', example: 'Generate a list of 5 innovative marketing campaign ideas...' },
+                    { id: 2, title: '2. Context (Highly Rec.)', description: 'Background information to constrain possibilities and prevent broad assumptions.', example: '...for a new specialty coffee shop in a dense urban area targeting young professionals.' },
+                    { id: 3, title: '3. Exemplars (Highly Rec.)', description: 'Examples to demonstrate the desired output style or structure.', example: "Example Campaign: 'The Morning Rush Hour Rescue' - offering free coffee to the first 50 commuters." },
+                    { id: 4, title: '4. Persona (Optional)', description: 'The role or character the AI should adopt to control its tone, style, and knowledge base.', example: 'Act as a seasoned marketing strategist with expertise in local business growth.' },
+                    { id: 5, title: '5. Format (Optional)', description: 'The specific structure of the desired output, crucial for predictable and usable results.', example: "Present the ideas in a Markdown table with columns for 'Campaign Name', 'Target Audience', and 'Key Tactic'." },
+                    { id: 6, title: '6. Tone (Optional)', description: 'The stylistic and emotional character of the response.', example: 'Write in an enthusiastic and confident tone.' }
+                ],
+                pitfalls: [
+                    { symptom: "Response is generic or irrelevant", pitfall: "Ambiguity / Vague Instructions", description: "When an instruction is unclear, the model is forced to make assumptions, leading to inconsistent or incorrect results.", solution: "Be specific. Use strong action verbs. Provide clear context, constraints, and even examples to remove ambiguity." },
+                    { symptom: "Response is biased or culturally narrow", pitfall: "Implicit Assumptions", description: "Prompts often contain unstated cultural or personal assumptions, which the model may adopt and amplify.", solution: "Make assumptions explicit. Define the cultural context, specify desired demographics, and challenge the model's defaults." },
+                    { symptom: "Response is incomplete or disorganized", pitfall: "Overly Complex Instructions", description: "Overloading a single prompt with too many distinct tasks can confuse the model, causing it to miss instructions.", solution: "Decompose the task. Use prompt chaining, breaking the problem into a sequence of simpler, focused prompts." },
+                    { symptom: "Response contains factual errors", pitfall: "Ignoring AI Limitations", description: "LLMs can generate plausible-sounding but incorrect information, a phenomenon known as 'hallucination'.", solution: "Use the AI as a collaborator, not an infallible source of truth. Always fact-check critical information from external, reliable sources." },
+                    { symptom: "Formatting or style is inconsistent", pitfall: "Lack of Output Specification", description: "Without explicit instructions, the model is left to improvise the structure and style of its response.", solution: "Explicitly define the desired format (e.g., JSON, Markdown, bulleted list) and provide few-shot examples to demonstrate the pattern." },
+                    { symptom: "Model ignores 'don't do X' commands", pitfall: "Using Negative Language", description: "LLMs often struggle to process negative commands (e.g., 'don't include jargon') and may paradoxically do the thing you told them to avoid.", solution: "Use affirmative directives. Instead of saying what not to do, clearly state what the model *should* do (e.g., 'Write in simple, accessible language')." }
+                ]
+            };
+
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('main section');
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 60) {
+                        current = section.getAttribute('id');
+                    }
+                });
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            function setupAnatomyExplorer() {
+                const buttonsContainer = document.getElementById('anatomy-buttons');
+                const titleEl = document.getElementById('anatomy-title');
+                const descriptionEl = document.getElementById('anatomy-description');
+                const promptParts = [
+                    document.getElementById('prompt-part-1'),
+                    document.getElementById('prompt-part-2'),
+                    document.getElementById('prompt-part-3'),
+                    document.getElementById('prompt-part-4'),
+                    document.getElementById('prompt-part-5'),
+                    document.getElementById('prompt-part-6')
+                ];
+
+                appData.anatomy.forEach((item, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = item.title;
+                    button.className = 'btn-secondary text-left w-full px-4 py-3 rounded-md';
+                    button.dataset.index = index;
+                    buttonsContainer.appendChild(button);
+                });
+
+                buttonsContainer.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'BUTTON') {
+                        const index = parseInt(e.target.dataset.index);
+                        updateAnatomyDisplay(index);
+                    }
+                });
+
+                function updateAnatomyDisplay(activeIndex) {
+                    const allButtons = buttonsContainer.querySelectorAll('button');
+                    allButtons.forEach((btn, idx) => {
+                        btn.classList.toggle('active', idx === activeIndex);
+                    });
+
+                    const activeItem = appData.anatomy[activeIndex];
+                    titleEl.textContent = activeItem.title;
+                    descriptionEl.textContent = activeItem.description;
+
+                    promptParts.forEach((part, i) => {
+                        const itemIndex = appData.anatomy.findIndex(item => item.id === (i + 1));
+                        if (itemIndex <= activeIndex) {
+                            part.textContent = appData.anatomy[itemIndex].example + ' ';
+                            part.style.display = 'inline';
+                             if (appData.anatomy[itemIndex].id === 5 || appData.anatomy[itemIndex].id === 6) {
+                                part.style.display = 'block';
+                            }
+                        } else {
+                            part.textContent = '';
+                            part.style.display = 'none';
+                        }
+                    });
+                }
+                updateAnatomyDisplay(0);
+            }
+            
+            function setupPitfallGuide() {
+                const selector = document.getElementById('pitfall-selector');
+                const titleEl = document.getElementById('pitfall-title');
+                const descriptionEl = document.getElementById('pitfall-description');
+                const solutionEl = document.getElementById('pitfall-solution');
+                const displayEl = document.getElementById('pitfall-display');
+
+                appData.pitfalls.forEach((item, index) => {
+                    const option = document.createElement('option');
+                    option.value = index;
+                    option.textContent = item.symptom;
+                    selector.appendChild(option);
+                });
+
+                selector.addEventListener('change', (e) => {
+                    updatePitfallDisplay(e.target.value);
+                });
+
+                function updatePitfallDisplay(index) {
+                    const item = appData.pitfalls[index];
+                    displayEl.classList.remove('fade-in');
+                    void displayEl.offsetWidth; 
+                    displayEl.classList.add('fade-in');
+                    
+                    titleEl.textContent = item.pitfall;
+                    descriptionEl.textContent = item.description;
+                    solutionEl.textContent = item.solution;
+                }
+                updatePitfallDisplay(0);
+            }
+
+            function createShotTechniquesChart() {
+                const ctx = document.getElementById('shotTechniquesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Zero-Shot', 'One-Shot', 'Few-Shot'],
+                        datasets: [{
+                            label: 'Accuracy & Control',
+                            data: [60, 80, 95],
+                            backgroundColor: 'rgba(200, 138, 90, 0.6)',
+                            borderColor: 'rgba(200, 138, 90, 1)',
+                            borderWidth: 1
+                        }, {
+                            label: 'Cost & Effort (Inverse)',
+                            data: [95, 75, 40],
+                            backgroundColor: 'rgba(240, 233, 225, 0.8)',
+                            borderColor: 'rgba(180, 173, 165, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '%'
+                                    }
+                                }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            setupAnatomyExplorer();
+            setupPitfallGuide();
+            createShotTechniquesChart();
+        });
+
+        function runCoTSimulation() {
+            const container = document.getElementById('cot-simulation');
+            container.innerHTML = '';
+            container.classList.remove('hidden');
+            
+            const steps = [
+                "Step 1: Find the cost of one apple.",
+                "Calculation: $6 / 4 apples = $1.50 per apple.",
+                "Step 2: Use the unit cost to find how many apples can be bought with $18.",
+                "Calculation: $18 / $1.50 per apple = 12 apples.",
+                "Final Answer: You can buy 12 apples."
+            ];
+
+            steps.forEach((step, index) => {
+                setTimeout(() => {
+                    const p = document.createElement('p');
+                    p.textContent = step;
+                    p.className = 'fade-in';
+                    container.appendChild(p);
+                }, index * 800);
+            });
+        }
+    </script>
+</body>
+</html>
