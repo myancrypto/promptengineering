@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infographic: The Art & Science of Prompt Engineering</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Energetic & Playful -->
+    <!-- Application Structure Plan: The infographic is structured as a top-to-bottom narrative scroll, guiding the user from foundational concepts to advanced applications. The flow is: 1) A bold introduction to grab attention. 2) "Anatomy of a Prompt" to establish core building blocks. 3) A comparative chart of "Prompting Techniques" for practical decision-making. 4) Visual explanations of "Advanced Reasoning" to showcase the model's power. 5) An "Iterative Workflow" diagram to teach the process of refinement. 6) A "Common Pitfalls" section for troubleshooting. This linear, story-driven structure makes the complex topic of prompt engineering accessible and easy to follow. -->
+    <!-- Visualization & Content Choices: 1) Data: Six components of a prompt -> Goal: Organize -> Viz: Hub-and-spoke diagram -> Justification: Shows the central importance of the 'Task' with other components adding layers of detail. Method: HTML/CSS with Tailwind Flexbox. 2) Data: Zero/One/Few-Shot comparison -> Goal: Compare -> Viz: Bar Chart -> Justification: Best for comparing distinct categories (techniques) against a key metric (accuracy/control). Library: Chart.js. 3) Data: Chain-of-Thought process -> Goal: Show a process -> Viz: Vertical Flow Chart -> Justification: Clearly illustrates the step-by-step nature of the reasoning process. Method: HTML/CSS with Tailwind. 4) Data: Iterative Workflow -> Goal: Show a process -> Viz: Circular Diagram -> Justification: Emphasizes the continuous, cyclical nature of prompt refinement. Method: HTML/CSS. CONFIRMING NO SVG. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #FF4E50, #FC913A);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="header" class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm border-b border-gray-200">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-gray-800">Prompt Engineering</h1>
+            <div class="flex space-x-8">
+                <a href="llm.html" class="nav-link pb-1">LLM</a>
+                <a href="guide.html" class="nav-link pb-1">Guide</a>
+                <a href="infographic.html" class="nav-link pb-1 active">Infographic</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="max-w-5xl mx-auto p-4 md:p-8">
+
+        <header class="text-center my-12">
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight gradient-text">The Art & Science of Prompt Engineering</h1>
+            <p class="mt-4 text-lg md:text-xl text-gray-600 max-w-3xl mx-auto">A visual guide to communicating effectively with Large Language Models, transforming simple questions into powerful instructions.</p>
+        </header>
+
+        <section id="anatomy" class="my-20">
+            <h2 class="text-3xl font-bold text-center mb-4">Anatomy of a Perfect Prompt</h2>
+            <p class="text-center text-gray-500 mb-12 max-w-2xl mx-auto">The most effective prompts are built from distinct components. While only the **Task** is mandatory, each additional layer adds precision and control.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-[#FF4E50]">
+                    <h3 class="font-bold text-xl mb-2">1. Task (Mandatory)</h3>
+                    <p class="text-gray-600">The core action verb and goal. Start with "Generate," "Analyze," "Summarize," etc.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-[#FC913A]">
+                    <h3 class="font-bold text-xl mb-2">2. Context</h3>
+                    <p class="text-gray-600">Background info that constrains possibilities and prevents broad assumptions.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-[#F9D423]">
+                    <h3 class="font-bold text-xl mb-2">3. Exemplars</h3>
+                    <p class="text-gray-600">Examples ("shots") that demonstrate the desired output style or structure.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-[#EDE574]">
+                    <h3 class="font-bold text-xl mb-2">4. Persona</h3>
+                    <p class="text-gray-600">The role or character the AI should adopt (e.g., "Act as a marketing expert").</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-[#E1F5C4]">
+                    <h3 class="font-bold text-xl mb-2">5. Format</h3>
+                    <p class="text-gray-600">The specific output structure, like JSON, Markdown, or a bulleted list.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md border-l-4 border-gray-300">
+                    <h3 class="font-bold text-xl mb-2">6. Tone</h3>
+                    <p class="text-gray-600">The stylistic and emotional character of the response (e.g., "enthusiastic," "formal").</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="techniques" class="my-20">
+            <h2 class="text-3xl font-bold text-center mb-4">Prompting Techniques Compared</h2>
+            <p class="text-center text-gray-500 mb-12 max-w-2xl mx-auto">Choosing the right technique is a trade-off between cost and control. Providing examples ("shots") dramatically increases accuracy for complex tasks.</p>
+            <div class="bg-white p-6 rounded-lg shadow-lg">
+                <div class="chart-container">
+                    <canvas id="techniquesChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="reasoning" class="my-20">
+            <h2 class="text-3xl font-bold text-center mb-4">Unlocking Advanced Reasoning</h2>
+            <p class="text-center text-gray-500 mb-12 max-w-2xl mx-auto">Go beyond simple answers. Use advanced techniques to guide the AI through complex, multi-step problems.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold mb-4 text-[#FF4E50]">Chain-of-Thought (CoT)</h3>
+                    <p class="text-gray-600 mb-6">Prompt the AI to "think step by step," breaking down a problem before giving a final answer. This makes its reasoning transparent and improves accuracy.</p>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <div class="bg-[#FF4E50] text-white rounded-full h-8 w-8 flex items-center justify-center font-bold mr-4">1</div>
+                            <p class="font-semibold">Input Complex Problem</p>
+                        </div>
+                        <div class="ml-4 border-l-2 border-dashed border-gray-300 h-8"></div>
+                        <div class="flex items-center">
+                            <div class="bg-[#FC913A] text-white rounded-full h-8 w-8 flex items-center justify-center font-bold mr-4">2</div>
+                            <p class="font-semibold">Add "Let's think step by step."</p>
+                        </div>
+                        <div class="ml-4 border-l-2 border-dashed border-gray-300 h-8"></div>
+                        <div class="flex items-center">
+                            <div class="bg-[#F9D423] text-white rounded-full h-8 w-8 flex items-center justify-center font-bold mr-4">3</div>
+                            <p class="font-semibold">AI Generates Reasoning Path</p>
+                        </div>
+                         <div class="ml-4 border-l-2 border-dashed border-gray-300 h-8"></div>
+                        <div class="flex items-center">
+                            <div class="bg-green-500 text-white rounded-full h-8 w-8 flex items-center justify-center font-bold mr-4">✓</div>
+                            <p class="font-semibold">AI Provides Final, Reasoned Answer</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold mb-4 text-[#FC913A]">Self-Consistency</h3>
+                    <p class="text-gray-600 mb-6">Enhance CoT by generating multiple reasoning paths for the same problem and choosing the most consistent answer via a majority vote.</p>
+                    <div class="flex flex-col items-center justify-center h-full">
+                         <div class="text-center p-4 bg-gray-100 rounded-lg">Problem</div>
+                         <div class="flex justify-center my-4">
+                            <div class="w-px bg-gray-300 h-10"></div>
+                         </div>
+                         <div class="flex space-x-4">
+                            <div class="text-center p-2 bg-blue-100 rounded-lg">Path 1 → Answer A</div>
+                            <div class="text-center p-2 bg-blue-100 rounded-lg">Path 2 → Answer B</div>
+                            <div class="text-center p-2 bg-blue-100 rounded-lg">Path 3 → Answer A</div>
+                         </div>
+                         <div class="flex justify-center my-4">
+                            <div class="w-px bg-gray-300 h-10"></div>
+                         </div>
+                         <div class="text-center p-4 bg-green-200 rounded-lg font-bold">Majority Vote: Answer A</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workflow" class="my-20">
+            <h2 class="text-3xl font-bold text-center mb-4">The Iterative Workflow</h2>
+            <p class="text-center text-gray-500 mb-12 max-w-2xl mx-auto">Great prompts are rarely written on the first try. Follow a continuous cycle of refinement to achieve optimal results.</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-4xl mb-2">1️⃣</div>
+                    <h3 class="font-bold text-lg text-[#FF4E50]">Draft</h3>
+                    <p class="text-sm text-gray-600">Start with a simple, clear prompt to establish a baseline.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-4xl mb-2">2️⃣</div>
+                    <h3 class="font-bold text-lg text-[#FC913A]">Assess</h3>
+                    <p class="text-sm text-gray-600">Evaluate the output against your quality criteria.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-4xl mb-2">3️⃣</div>
+                    <h3 class="font-bold text-lg text-[#F9D423]">Refine</h3>
+                    <p class="text-sm text-gray-600">Make targeted, incremental adjustments to the prompt.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-4xl mb-2">4️⃣</div>
+                    <h3 class="font-bold text-lg text-[#EDE574]">Test</h3>
+                    <p class="text-sm text-gray-600">Run the new prompt with varied inputs to ensure robustness.</p>
+                </div>
+            </div>
+        </section>
+        
+        <section id="pitfalls" class="my-20">
+            <h2 class="text-3xl font-bold text-center mb-4">Common Pitfalls to Avoid</h2>
+            <p class="text-center text-gray-500 mb-12 max-w-2xl mx-auto">Troubleshoot your prompts by recognizing these common mistakes and applying best-practice solutions.</p>
+            <div class="space-y-6">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="font-bold text-lg">Symptom: <span class="font-normal">Generic or irrelevant response.</span></h3>
+                    <p class="text-red-600 font-semibold mt-1">Pitfall: Ambiguity / Vague Instructions</p>
+                    <p class="text-green-600 font-semibold mt-2">Solution: Be specific. Use strong action verbs, provide clear context, and add constraints to remove ambiguity.</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="font-bold text-lg">Symptom: <span class="font-normal">Incomplete or confused response.</span></h3>
+                    <p class="text-red-600 font-semibold mt-1">Pitfall: Overly Complex Instructions</p>
+                    <p class="text-green-600 font-semibold mt-2">Solution: Decompose the task. Use prompt chaining, breaking the problem into a sequence of simpler, focused prompts.</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="font-bold text-lg">Symptom: <span class="font-normal">Model ignores "don't do X" commands.</span></h3>
+                    <p class="text-red-600 font-semibold mt-1">Pitfall: Using Negative Language</p>
+                    <p class="text-green-600 font-semibold mt-2">Solution: Use affirmative directives. Instead of saying what not to do, clearly state what the model *should* do.</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center mt-20 py-8 border-t">
+            <p class="text-gray-500">Mastering the prompt is mastering the AI. Start experimenting and refining today.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('techniquesChart').getContext('2d');
+            const techniquesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Zero-Shot', 'One-Shot', 'Few-Shot'],
+                    datasets: [{
+                        label: 'Accuracy & Control',
+                        data: [60, 85, 95],
+                        backgroundColor: 'rgba(255, 78, 80, 0.7)',
+                        borderColor: 'rgba(255, 78, 80, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Cost & Effort',
+                        data: [20, 40, 80],
+                        backgroundColor: 'rgba(252, 145, 58, 0.7)',
+                        borderColor: 'rgba(252, 145, 58, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    if (Array.isArray(label)) {
+                                      return label.join(' ');
+                                    } else {
+                                      return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
